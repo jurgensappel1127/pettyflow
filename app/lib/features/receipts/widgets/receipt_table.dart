@@ -1,64 +1,75 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../models/receipt.dart';
+import '../../../core/widgets/tables/rb_data_table.dart';
+import '../../../providers/receipt_provider.dart';
 
-class ReceiptTable extends StatelessWidget {
-  final List<Receipt> receipts;
-
-  const ReceiptTable({
-    super.key,
-    required this.receipts,
-  });
+class ReceiptTable extends ConsumerWidget {
+  const ReceiptTable({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          columns: const [
+  Widget build(BuildContext context, WidgetRef ref) {
+    final receipts = ref.watch(receiptProvider);
 
-            DataColumn(label: Text("Receipt")),
+    return RBDataTable(
+      columns: const [
+        DataColumn(label: Text("Supplier")),
+        DataColumn(label: Text("Amount")),
+        DataColumn(label: Text("Date")),
+        DataColumn(label: Text("Status")),
+        DataColumn(label: Text("Actions")),
+      ],
 
-            DataColumn(label: Text("Supplier")),
+      rows: List.generate(receipts.length, (index) {
+        final receipt = receipts[index];
 
-            DataColumn(label: Text("Date")),
+        return DataRow(
+          cells: [
+            DataCell(Text(receipt.supplier)),
 
-            DataColumn(label: Text("Amount")),
+            DataCell(
+              Text(
+                "R${receipt.amount.toStringAsFixed(2)}",
+              ),
+            ),
 
-            DataColumn(label: Text("Status")),
+            DataCell(
+              Text(
+                "${receipt.date.day}/${receipt.date.month}/${receipt.date.year}",
+              ),
+            ),
 
-          ],
+            DataCell(
+              Text(receipt.status),
+            ),
 
-          rows: receipts.map((receipt) {
-
-            return DataRow(
-
-              cells: [
-
-                DataCell(Text(receipt.receiptNumber)),
-
-                DataCell(Text(receipt.supplier)),
-
-                DataCell(
-                  Text(
-                    "${receipt.date.day}/${receipt.date.month}/${receipt.date.year}",
+            DataCell(
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.visibility),
+                    onPressed: () {},
                   ),
-                ),
 
-                DataCell(
-                  Text("R${receipt.amount.toStringAsFixed(2)}"),
-                ),
+                  IconButton(
+                    icon: const Icon(Icons.edit),
+                    onPressed: () {},
+                  ),
 
-                DataCell(Text(receipt.status)),
-
-              ],
-
-            );
-
-          }).toList(),
-        ),
-      ),
+                  IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () {
+                      ref
+                          .read(receiptProvider.notifier)
+                          .removeReceipt(index);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 }
