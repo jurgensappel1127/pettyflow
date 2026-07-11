@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/widgets/tables/rb_data_table.dart';
 import '../../../providers/receipt_provider.dart';
+import '../../../core/widgets/tables/rb_data_table.dart';
+import '../dialogs/edit_receipt_dialog.dart';
 
 class ReceiptTable extends ConsumerWidget {
   const ReceiptTable({super.key});
@@ -21,6 +22,18 @@ class ReceiptTable extends ConsumerWidget {
       ),
 
       data: (receipts) {
+        if (receipts.isEmpty) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(40),
+              child: Text(
+                "No receipts captured yet.",
+                style: TextStyle(fontSize: 18),
+              ),
+            ),
+          );
+        }
+
         return RBDataTable(
           columns: const [
             DataColumn(label: Text("Supplier")),
@@ -30,12 +43,12 @@ class ReceiptTable extends ConsumerWidget {
             DataColumn(label: Text("Actions")),
           ],
 
-          rows: List.generate(receipts.length, (index) {
-            final receipt = receipts[index];
-
+          rows: receipts.map((receipt) {
             return DataRow(
               cells: [
-                DataCell(Text(receipt.supplier)),
+                DataCell(
+                  Text(receipt.supplier),
+                ),
 
                 DataCell(
                   Text(
@@ -58,20 +71,60 @@ class ReceiptTable extends ConsumerWidget {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.visibility),
+                        tooltip: "View",
                         onPressed: () {},
                       ),
 
                       IconButton(
                         icon: const Icon(Icons.edit),
-                        onPressed: () {},
+                        tooltip: "Edit",
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => EditReceiptDialog(
+                              receipt: receipt,
+                            ),
+                          );
+                        },
                       ),
 
                       IconButton(
                         icon: const Icon(Icons.delete),
+                        tooltip: "Delete",
                         onPressed: () async {
-                          await ref
-                              .read(receiptProvider.notifier)
-                              .deleteReceipt(receipt.id);
+                          final delete =
+                              await showDialog<bool>(
+                            context: context,
+                            builder: (_) => AlertDialog(
+                              title: const Text(
+                                  "Delete Receipt"),
+                              content: Text(
+                                "Delete receipt from ${receipt.supplier}?",
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(
+                                          context, false),
+                                  child:
+                                      const Text("Cancel"),
+                                ),
+                                FilledButton(
+                                  onPressed: () =>
+                                      Navigator.pop(
+                                          context, true),
+                                  child:
+                                      const Text("Delete"),
+                                ),
+                              ],
+                            ),
+                          );
+
+                          if (delete == true) {
+                            await ref
+                                .read(receiptProvider.notifier)
+                                .deleteReceipt(receipt.id);
+                          }
                         },
                       ),
                     ],
@@ -79,7 +132,7 @@ class ReceiptTable extends ConsumerWidget {
                 ),
               ],
             );
-          }),
+          }).toList(),
         );
       },
     );

@@ -42,6 +42,14 @@ class ReceiptNotifier extends AsyncNotifier<List<Receipt>> {
     await refresh();
   }
 
+  Future<void> updateReceipt(Receipt receipt) async {
+    final repository = ref.read(receiptRepositoryProvider);
+
+    await repository.updateReceipt(receipt);
+
+    await refresh();
+  }
+
   Future<void> deleteReceipt(int id) async {
     final repository = ref.read(receiptRepositoryProvider);
 
