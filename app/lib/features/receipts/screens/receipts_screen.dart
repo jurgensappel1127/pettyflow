@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/widgets/page_title.dart';
 import '../dialogs/add_receipt_dialog.dart';
-import '../widgets/receipt_table.dart';
+import '../widgets/receipt_list.dart';
 import '../widgets/receipt_toolbar.dart';
 
 class ReceiptsScreen extends StatelessWidget {
@@ -33,7 +33,7 @@ class ReceiptsScreen extends StatelessWidget {
 
           const SizedBox(height: 30),
 
-          const ReceiptTable(),
+          const ReceiptList(),
         ],
       ),
     );

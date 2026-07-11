@@ -9,67 +9,79 @@ class ReceiptTable extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final receipts = ref.watch(receiptProvider);
+    final receiptsAsync = ref.watch(receiptProvider);
 
-    return RBDataTable(
-      columns: const [
-        DataColumn(label: Text("Supplier")),
-        DataColumn(label: Text("Amount")),
-        DataColumn(label: Text("Date")),
-        DataColumn(label: Text("Status")),
-        DataColumn(label: Text("Actions")),
-      ],
+    return receiptsAsync.when(
+      loading: () => const Center(
+        child: CircularProgressIndicator(),
+      ),
 
-      rows: List.generate(receipts.length, (index) {
-        final receipt = receipts[index];
+      error: (error, stackTrace) => Center(
+        child: Text(error.toString()),
+      ),
 
-        return DataRow(
-          cells: [
-            DataCell(Text(receipt.supplier)),
-
-            DataCell(
-              Text(
-                "R${receipt.amount.toStringAsFixed(2)}",
-              ),
-            ),
-
-            DataCell(
-              Text(
-                "${receipt.date.day}/${receipt.date.month}/${receipt.date.year}",
-              ),
-            ),
-
-            DataCell(
-              Text(receipt.status),
-            ),
-
-            DataCell(
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.visibility),
-                    onPressed: () {},
-                  ),
-
-                  IconButton(
-                    icon: const Icon(Icons.edit),
-                    onPressed: () {},
-                  ),
-
-                  IconButton(
-                    icon: const Icon(Icons.delete),
-                    onPressed: () {
-                      ref
-                          .read(receiptProvider.notifier)
-                          .removeReceipt(index);
-                    },
-                  ),
-                ],
-              ),
-            ),
+      data: (receipts) {
+        return RBDataTable(
+          columns: const [
+            DataColumn(label: Text("Supplier")),
+            DataColumn(label: Text("Amount")),
+            DataColumn(label: Text("Date")),
+            DataColumn(label: Text("Status")),
+            DataColumn(label: Text("Actions")),
           ],
+
+          rows: List.generate(receipts.length, (index) {
+            final receipt = receipts[index];
+
+            return DataRow(
+              cells: [
+                DataCell(Text(receipt.supplier)),
+
+                DataCell(
+                  Text(
+                    "R${receipt.amount.toStringAsFixed(2)}",
+                  ),
+                ),
+
+                DataCell(
+                  Text(
+                    "${receipt.date.day}/${receipt.date.month}/${receipt.date.year}",
+                  ),
+                ),
+
+                DataCell(
+                  Text(receipt.status),
+                ),
+
+                DataCell(
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.visibility),
+                        onPressed: () {},
+                      ),
+
+                      IconButton(
+                        icon: const Icon(Icons.edit),
+                        onPressed: () {},
+                      ),
+
+                      IconButton(
+                        icon: const Icon(Icons.delete),
+                        onPressed: () async {
+                          await ref
+                              .read(receiptProvider.notifier)
+                              .deleteReceipt(receipt.id);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }),
         );
-      }),
+      },
     );
   }
 }

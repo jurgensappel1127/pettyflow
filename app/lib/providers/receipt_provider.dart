@@ -1,48 +1,57 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../models/receipt.dart';
+import '../data/database/app_database.dart';
+import 'database_provider.dart';
 
-class ReceiptNotifier extends StateNotifier<List<Receipt>> {
-  ReceiptNotifier()
-      : super([
-          Receipt(
-            id: "1",
-            receiptNumber: "RC-0001",
-            supplier: "Builders Warehouse",
-            amount: 2450,
-            date: DateTime(2026, 7, 6),
-            status: "Approved",
-          ),
-          Receipt(
-            id: "2",
-            receiptNumber: "RC-0002",
-            supplier: "Makro",
-            amount: 980,
-            date: DateTime(2026, 7, 5),
-            status: "Pending",
-          ),
-          Receipt(
-            id: "3",
-            receiptNumber: "RC-0003",
-            supplier: "Takealot",
-            amount: 620,
-            date: DateTime(2026, 7, 4),
-            status: "Approved",
-          ),
-        ]);
-
-  void addReceipt(Receipt receipt) {
-    state = [...state, receipt];
+class ReceiptNotifier extends AsyncNotifier<List<Receipt>> {
+  @override
+  Future<List<Receipt>> build() async {
+    final repository = ref.read(receiptRepositoryProvider);
+    return repository.getReceipts();
   }
 
-  void removeReceipt(int index) {
-    final updated = [...state];
-    updated.removeAt(index);
-    state = updated;
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+
+    final repository = ref.read(receiptRepositoryProvider);
+
+    state = AsyncData(
+      await repository.getReceipts(),
+    );
+  }
+
+  Future<void> addReceipt({
+    required String receiptNumber,
+    required String supplier,
+    required double amount,
+    required DateTime date,
+    required String status,
+    required String description,
+  }) async {
+    final repository = ref.read(receiptRepositoryProvider);
+
+    await repository.addReceipt(
+      receiptNumber: receiptNumber,
+      supplier: supplier,
+      amount: amount,
+      date: date,
+      status: status,
+      description: description,
+    );
+
+    await refresh();
+  }
+
+  Future<void> deleteReceipt(int id) async {
+    final repository = ref.read(receiptRepositoryProvider);
+
+    await repository.deleteReceipt(id);
+
+    await refresh();
   }
 }
 
 final receiptProvider =
-    StateNotifierProvider<ReceiptNotifier, List<Receipt>>(
-  (ref) => ReceiptNotifier(),
+    AsyncNotifierProvider<ReceiptNotifier, List<Receipt>>(
+  ReceiptNotifier.new,
 );

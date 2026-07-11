@@ -30,7 +30,7 @@ class ResponsiveScaffold extends StatelessWidget {
       appBar: appBar,
       body: Row(
         children: [
-          if (navigationRail != null) navigationRail!,
+          ?navigationRail,
           Expanded(child: body),
         ],
       ),
