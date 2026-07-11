@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/primary_button.dart';
+import '../../../providers/search_provider.dart';
 
-class ReceiptToolbar extends StatelessWidget {
+class ReceiptToolbar extends ConsumerWidget {
   final VoidCallback onAdd;
 
   const ReceiptToolbar({
@@ -11,13 +13,12 @@ class ReceiptToolbar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Wrap(
       spacing: 15,
       runSpacing: 15,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-
         SizedBox(
           width: 300,
           child: TextField(
@@ -28,33 +29,33 @@ class ReceiptToolbar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
+            onChanged: (value) {
+              ref
+                  .read(receiptSearchProvider.notifier)
+                  .state = value;
+            },
           ),
         ),
 
         DropdownButton<String>(
-          hint: const Text("Status"),
+          value: "All",
           items: const [
-
             DropdownMenuItem(
               value: "All",
               child: Text("All"),
             ),
-
             DropdownMenuItem(
               value: "Pending",
               child: Text("Pending"),
             ),
-
             DropdownMenuItem(
               value: "Approved",
               child: Text("Approved"),
             ),
-
             DropdownMenuItem(
               value: "Rejected",
               child: Text("Rejected"),
             ),
-
           ],
           onChanged: (_) {},
         ),
@@ -66,17 +67,16 @@ class ReceiptToolbar extends StatelessWidget {
         ),
 
         IconButton(
-          onPressed: () {},
           tooltip: "Refresh",
           icon: const Icon(Icons.refresh),
+          onPressed: () {},
         ),
 
         IconButton(
-          onPressed: () {},
           tooltip: "Export",
           icon: const Icon(Icons.download),
+          onPressed: () {},
         ),
-
       ],
     );
   }

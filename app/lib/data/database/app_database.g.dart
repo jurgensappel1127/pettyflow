@@ -82,6 +82,17 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -103,6 +114,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
     date,
     status,
     description,
+    photoPath,
     createdAt,
   ];
   @override
@@ -172,6 +184,12 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
         ),
       );
     }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -215,6 +233,10 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       )!,
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -236,6 +258,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
   final DateTime date;
   final String status;
   final String description;
+  final String? photoPath;
   final DateTime createdAt;
   const Receipt({
     required this.id,
@@ -245,6 +268,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     required this.date,
     required this.status,
     required this.description,
+    this.photoPath,
     required this.createdAt,
   });
   @override
@@ -257,6 +281,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     map['date'] = Variable<DateTime>(date);
     map['status'] = Variable<String>(status);
     map['description'] = Variable<String>(description);
+    if (!nullToAbsent || photoPath != null) {
+      map['photo_path'] = Variable<String>(photoPath);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -270,6 +297,9 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       date: Value(date),
       status: Value(status),
       description: Value(description),
+      photoPath: photoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoPath),
       createdAt: Value(createdAt),
     );
   }
@@ -287,6 +317,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       date: serializer.fromJson<DateTime>(json['date']),
       status: serializer.fromJson<String>(json['status']),
       description: serializer.fromJson<String>(json['description']),
+      photoPath: serializer.fromJson<String?>(json['photoPath']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -301,6 +332,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       'date': serializer.toJson<DateTime>(date),
       'status': serializer.toJson<String>(status),
       'description': serializer.toJson<String>(description),
+      'photoPath': serializer.toJson<String?>(photoPath),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -313,6 +345,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     DateTime? date,
     String? status,
     String? description,
+    Value<String?> photoPath = const Value.absent(),
     DateTime? createdAt,
   }) => Receipt(
     id: id ?? this.id,
@@ -322,6 +355,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     date: date ?? this.date,
     status: status ?? this.status,
     description: description ?? this.description,
+    photoPath: photoPath.present ? photoPath.value : this.photoPath,
     createdAt: createdAt ?? this.createdAt,
   );
   Receipt copyWithCompanion(ReceiptsCompanion data) {
@@ -337,6 +371,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
       description: data.description.present
           ? data.description.value
           : this.description,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -351,6 +386,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
           ..write('date: $date, ')
           ..write('status: $status, ')
           ..write('description: $description, ')
+          ..write('photoPath: $photoPath, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -365,6 +401,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
     date,
     status,
     description,
+    photoPath,
     createdAt,
   );
   @override
@@ -378,6 +415,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
           other.date == this.date &&
           other.status == this.status &&
           other.description == this.description &&
+          other.photoPath == this.photoPath &&
           other.createdAt == this.createdAt);
 }
 
@@ -389,6 +427,7 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
   final Value<DateTime> date;
   final Value<String> status;
   final Value<String> description;
+  final Value<String?> photoPath;
   final Value<DateTime> createdAt;
   const ReceiptsCompanion({
     this.id = const Value.absent(),
@@ -398,6 +437,7 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     this.date = const Value.absent(),
     this.status = const Value.absent(),
     this.description = const Value.absent(),
+    this.photoPath = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   ReceiptsCompanion.insert({
@@ -408,6 +448,7 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     required DateTime date,
     required String status,
     this.description = const Value.absent(),
+    this.photoPath = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : receiptNumber = Value(receiptNumber),
        supplier = Value(supplier),
@@ -422,6 +463,7 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     Expression<DateTime>? date,
     Expression<String>? status,
     Expression<String>? description,
+    Expression<String>? photoPath,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -432,6 +474,7 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
       if (date != null) 'date': date,
       if (status != null) 'status': status,
       if (description != null) 'description': description,
+      if (photoPath != null) 'photo_path': photoPath,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -444,6 +487,7 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     Value<DateTime>? date,
     Value<String>? status,
     Value<String>? description,
+    Value<String?>? photoPath,
     Value<DateTime>? createdAt,
   }) {
     return ReceiptsCompanion(
@@ -454,6 +498,7 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
       date: date ?? this.date,
       status: status ?? this.status,
       description: description ?? this.description,
+      photoPath: photoPath ?? this.photoPath,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -482,6 +527,9 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
     if (description.present) {
       map['description'] = Variable<String>(description.value);
     }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -498,6 +546,7 @@ class ReceiptsCompanion extends UpdateCompanion<Receipt> {
           ..write('date: $date, ')
           ..write('status: $status, ')
           ..write('description: $description, ')
+          ..write('photoPath: $photoPath, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -524,6 +573,7 @@ typedef $$ReceiptsTableCreateCompanionBuilder =
       required DateTime date,
       required String status,
       Value<String> description,
+      Value<String?> photoPath,
       Value<DateTime> createdAt,
     });
 typedef $$ReceiptsTableUpdateCompanionBuilder =
@@ -535,6 +585,7 @@ typedef $$ReceiptsTableUpdateCompanionBuilder =
       Value<DateTime> date,
       Value<String> status,
       Value<String> description,
+      Value<String?> photoPath,
       Value<DateTime> createdAt,
     });
 
@@ -579,6 +630,11 @@ class $$ReceiptsTableFilterComposer
 
   ColumnFilters<String> get description => $composableBuilder(
     column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -632,6 +688,11 @@ class $$ReceiptsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -672,6 +733,9 @@ class $$ReceiptsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -711,6 +775,7 @@ class $$ReceiptsTableTableManager
                 Value<DateTime> date = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String> description = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => ReceiptsCompanion(
                 id: id,
@@ -720,6 +785,7 @@ class $$ReceiptsTableTableManager
                 date: date,
                 status: status,
                 description: description,
+                photoPath: photoPath,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -731,6 +797,7 @@ class $$ReceiptsTableTableManager
                 required DateTime date,
                 required String status,
                 Value<String> description = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => ReceiptsCompanion.insert(
                 id: id,
@@ -740,6 +807,7 @@ class $$ReceiptsTableTableManager
                 date: date,
                 status: status,
                 description: description,
+                photoPath: photoPath,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

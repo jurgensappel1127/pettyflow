@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../providers/receipt_provider.dart';
 import '../../../core/widgets/tables/rb_data_table.dart';
+import '../../../providers/receipt_provider.dart';
+import '../../../providers/search_provider.dart';
 import '../dialogs/edit_receipt_dialog.dart';
 
 class ReceiptTable extends ConsumerWidget {
@@ -11,23 +12,40 @@ class ReceiptTable extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final receiptsAsync = ref.watch(receiptProvider);
+    final search =
+        ref.watch(receiptSearchProvider).trim().toLowerCase();
 
     return receiptsAsync.when(
-      loading: () => const Center(
-        child: CircularProgressIndicator(),
-      ),
+      loading: () =>
+          const Center(child: CircularProgressIndicator()),
 
-      error: (error, stackTrace) => Center(
-        child: Text(error.toString()),
-      ),
+      error: (error, stackTrace) =>
+          Center(child: Text(error.toString())),
 
       data: (receipts) {
-        if (receipts.isEmpty) {
+        final filtered = receipts.where((receipt) {
+          if (search.isEmpty) return true;
+
+          return receipt.supplier
+                  .toLowerCase()
+                  .contains(search) ||
+              receipt.receiptNumber
+                  .toLowerCase()
+                  .contains(search) ||
+              receipt.description
+                  .toLowerCase()
+                  .contains(search) ||
+              receipt.status
+                  .toLowerCase()
+                  .contains(search);
+        }).toList();
+
+        if (filtered.isEmpty) {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(40),
               child: Text(
-                "No receipts captured yet.",
+                "No receipts found.",
                 style: TextStyle(fontSize: 18),
               ),
             ),
@@ -42,13 +60,10 @@ class ReceiptTable extends ConsumerWidget {
             DataColumn(label: Text("Status")),
             DataColumn(label: Text("Actions")),
           ],
-
-          rows: receipts.map((receipt) {
+          rows: filtered.map((receipt) {
             return DataRow(
               cells: [
-                DataCell(
-                  Text(receipt.supplier),
-                ),
+                DataCell(Text(receipt.supplier)),
 
                 DataCell(
                   Text(
@@ -62,9 +77,7 @@ class ReceiptTable extends ConsumerWidget {
                   ),
                 ),
 
-                DataCell(
-                  Text(receipt.status),
-                ),
+                DataCell(Text(receipt.status)),
 
                 DataCell(
                   Row(
@@ -81,7 +94,8 @@ class ReceiptTable extends ConsumerWidget {
                         onPressed: () {
                           showDialog(
                             context: context,
-                            builder: (_) => EditReceiptDialog(
+                            builder: (_) =>
+                                EditReceiptDialog(
                               receipt: receipt,
                             ),
                           );
@@ -99,7 +113,7 @@ class ReceiptTable extends ConsumerWidget {
                               title: const Text(
                                   "Delete Receipt"),
                               content: Text(
-                                "Delete receipt from ${receipt.supplier}?",
+                                "Delete receipt from '${receipt.supplier}'?",
                               ),
                               actions: [
                                 TextButton(

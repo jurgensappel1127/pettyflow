@@ -16,6 +16,9 @@ class Receipts extends Table {
   TextColumn get description =>
       text().withDefault(const Constant(''))();
 
+  TextColumn get photoPath =>
+      text().nullable()();
+
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
 }
