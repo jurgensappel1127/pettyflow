@@ -27,6 +27,7 @@ class ReceiptNotifier extends AsyncNotifier<List<Receipt>> {
     required DateTime date,
     required String status,
     required String description,
+    String? photoPath,
   }) async {
     final repository = ref.read(receiptRepositoryProvider);
 
@@ -37,6 +38,7 @@ class ReceiptNotifier extends AsyncNotifier<List<Receipt>> {
       date: date,
       status: status,
       description: description,
+      photoPath: photoPath,
     );
 
     await refresh();

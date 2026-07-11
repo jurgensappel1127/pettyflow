@@ -1,4 +1,3 @@
-
 import 'app_database.dart';
 
 class ReceiptDatabase {
