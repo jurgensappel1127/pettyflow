@@ -25,9 +25,11 @@ LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dbFolder = await getApplicationDocumentsDirectory();
 
-    final file = File(
-      p.join(dbFolder.path, 'pettyflow.db'),
-    );
+   final file = File(
+  p.join(dbFolder.path, 'pettyflow.db'),
+);
+
+print("Database location: ${file.path}");
 
     return NativeDatabase.createInBackground(file);
   });

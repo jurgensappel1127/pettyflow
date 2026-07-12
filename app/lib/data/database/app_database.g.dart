@@ -250,7 +250,7 @@ class $ReceiptsTable extends Receipts with TableInfo<$ReceiptsTable, Receipt> {
   }
 }
 
-class Receipt extends DataClass implements Insertable<Receipt> {
+extends DataClass implements Insertable<Receipt> {
   final int id;
   final String receiptNumber;
   final String supplier;
@@ -260,7 +260,7 @@ class Receipt extends DataClass implements Insertable<Receipt> {
   final String description;
   final String? photoPath;
   final DateTime createdAt;
-  const Receipt({
+  const Receipt({class Receipt 
     required this.id,
     required this.receiptNumber,
     required this.supplier,

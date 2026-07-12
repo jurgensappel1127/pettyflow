@@ -19,6 +19,7 @@ class ReceiptRepository {
     required DateTime date,
     required String status,
     required String description,
+    String? photoPath,
   }) async {
     await receiptDatabase.insertReceipt(
       ReceiptsCompanion.insert(
@@ -28,6 +29,7 @@ class ReceiptRepository {
         date: date,
         status: status,
         description: Value(description),
+        photoPath: Value(photoPath),
       ),
     );
   }
