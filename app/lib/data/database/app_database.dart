@@ -9,11 +9,7 @@ import 'tables/receipts.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(
-  tables: [
-    Receipts,
-  ],
-)
+@DriftDatabase(tables: [Receipts])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
@@ -25,11 +21,7 @@ LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dbFolder = await getApplicationDocumentsDirectory();
 
-   final file = File(
-  p.join(dbFolder.path, 'pettyflow.db'),
-);
-
-print("Database location: ${file.path}");
+    final file = File(p.join(dbFolder.path, 'pettyflow.db'));
 
     return NativeDatabase.createInBackground(file);
   });

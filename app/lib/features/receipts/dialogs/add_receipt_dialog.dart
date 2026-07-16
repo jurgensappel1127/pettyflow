@@ -12,12 +12,10 @@ class AddReceiptDialog extends ConsumerStatefulWidget {
   const AddReceiptDialog({super.key});
 
   @override
-  ConsumerState<AddReceiptDialog> createState() =>
-      _AddReceiptDialogState();
+  ConsumerState<AddReceiptDialog> createState() => _AddReceiptDialogState();
 }
 
-class _AddReceiptDialogState
-    extends ConsumerState<AddReceiptDialog> {
+class _AddReceiptDialogState extends ConsumerState<AddReceiptDialog> {
   final supplierController = TextEditingController();
   final amountController = TextEditingController();
   final descriptionController = TextEditingController();
@@ -66,17 +64,11 @@ class _AddReceiptDialogState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              RBTextField(
-                label: "Supplier",
-                controller: supplierController,
-              ),
+              RBTextField(label: "Supplier", controller: supplierController),
 
               const SizedBox(height: 16),
 
-              RBMoneyField(
-                label: "Amount",
-                controller: amountController,
-              ),
+              RBMoneyField(label: "Amount", controller: amountController),
 
               const SizedBox(height: 16),
 
@@ -87,14 +79,8 @@ class _AddReceiptDialogState
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: "Pending",
-                    child: Text("Pending"),
-                  ),
-                  DropdownMenuItem(
-                    value: "Approved",
-                    child: Text("Approved"),
-                  ),
+                  DropdownMenuItem(value: "Pending", child: Text("Pending")),
+                  DropdownMenuItem(value: "Approved", child: Text("Approved")),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -118,9 +104,7 @@ class _AddReceiptDialogState
                 alignment: Alignment.centerLeft,
                 child: Text(
                   "Receipt Photo",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
 
@@ -137,8 +121,7 @@ class _AddReceiptDialogState
                       ),
                     ),
 
-                  if (isAndroid)
-                    const SizedBox(width: 12),
+                  if (isAndroid) const SizedBox(width: 12),
 
                   Expanded(
                     child: OutlinedButton.icon(
@@ -167,16 +150,10 @@ class _AddReceiptDialogState
                   height: 180,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Colors.grey.shade300,
-                    ),
+                    border: Border.all(color: Colors.grey.shade300),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Center(
-                    child: Text(
-                      "No photo selected",
-                    ),
-                  ),
+                  child: const Center(child: Text("No photo selected")),
                 ),
             ],
           ),
@@ -193,8 +170,7 @@ class _AddReceiptDialogState
               return;
             }
 
-            final amount =
-                double.tryParse(amountController.text) ?? 0;
+            final amount = double.tryParse(amountController.text) ?? 0;
 
             final receiptsAsync = ref.read(receiptProvider);
 
@@ -202,19 +178,19 @@ class _AddReceiptDialogState
 
             final nextNumber = receipts.length + 1;
 
-            await ref.read(receiptProvider.notifier).addReceipt(
-                  receiptNumber:
-                      "RC-${nextNumber.toString().padLeft(4, '0')}",
+            await ref
+                .read(receiptProvider.notifier)
+                .addReceipt(
+                  receiptNumber: "RC-${nextNumber.toString().padLeft(4, '0')}",
                   supplier: supplierController.text.trim(),
                   amount: amount,
                   date: DateTime.now(),
                   status: status,
-                  description:
-                      descriptionController.text.trim(),
+                  description: descriptionController.text.trim(),
                   photoPath: photoPath,
                 );
 
-            if (!mounted) return;
+            if (!context.mounted) return;
 
             Navigator.of(context).pop();
           },
