@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/image_service.dart';
 import '../../../core/widgets/forms/rb_money_field.dart';
 import '../../../core/widgets/forms/rb_text_field.dart';
+import '../../../data/database/tables/receipts.dart';
 import '../../../providers/receipt_provider.dart';
 
 class AddReceiptDialog extends ConsumerStatefulWidget {
@@ -21,6 +22,7 @@ class _AddReceiptDialogState extends ConsumerState<AddReceiptDialog> {
   final descriptionController = TextEditingController();
 
   String status = "Pending";
+  String category = ReceiptCategories.other;
 
   String? photoPath;
 
@@ -69,6 +71,29 @@ class _AddReceiptDialogState extends ConsumerState<AddReceiptDialog> {
               const SizedBox(height: 16),
 
               RBMoneyField(label: "Amount", controller: amountController),
+
+              const SizedBox(height: 16),
+
+              DropdownButtonFormField<String>(
+                initialValue: category,
+                decoration: const InputDecoration(
+                  labelText: "Category",
+                  border: OutlineInputBorder(),
+                ),
+                items: ReceiptCategories.values
+                    .map(
+                      (value) =>
+                          DropdownMenuItem(value: value, child: Text(value)),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() {
+                      category = value;
+                    });
+                  }
+                },
+              ),
 
               const SizedBox(height: 16),
 
@@ -186,6 +211,7 @@ class _AddReceiptDialogState extends ConsumerState<AddReceiptDialog> {
                   amount: amount,
                   date: DateTime.now(),
                   status: status,
+                  category: category,
                   description: descriptionController.text.trim(),
                   photoPath: photoPath,
                 );

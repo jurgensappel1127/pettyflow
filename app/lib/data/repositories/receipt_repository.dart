@@ -19,6 +19,7 @@ class ReceiptRepository {
     required double amount,
     required DateTime date,
     required String status,
+    required String category,
     required String description,
     String? photoPath,
   }) async {
@@ -29,6 +30,7 @@ class ReceiptRepository {
         amount: amount,
         date: date,
         status: status,
+        category: Value(category),
         description: Value(description),
         photoPath: Value(photoPath),
       ),

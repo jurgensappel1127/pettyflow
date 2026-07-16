@@ -1,5 +1,27 @@
 import 'package:drift/drift.dart';
 
+abstract final class ReceiptCategories {
+  static const fuel = 'Fuel';
+  static const accommodation = 'Accommodation';
+  static const meals = 'Meals';
+  static const toolsAndEquipment = 'Tools & Equipment';
+  static const materials = 'Materials';
+  static const transport = 'Transport';
+  static const officeSupplies = 'Office Supplies';
+  static const other = 'Other';
+
+  static const values = <String>[
+    fuel,
+    accommodation,
+    meals,
+    toolsAndEquipment,
+    materials,
+    transport,
+    officeSupplies,
+    other,
+  ];
+}
+
 class Receipts extends Table {
   IntColumn get id => integer().autoIncrement()();
 
@@ -13,12 +35,12 @@ class Receipts extends Table {
 
   TextColumn get status => text()();
 
-  TextColumn get description =>
-      text().withDefault(const Constant(''))();
+  TextColumn get category =>
+      text().withDefault(const Constant(ReceiptCategories.other))();
 
-  TextColumn get photoPath =>
-      text().nullable()();
+  TextColumn get description => text().withDefault(const Constant(''))();
 
-  DateTimeColumn get createdAt =>
-      dateTime().withDefault(currentDateAndTime)();
+  TextColumn get photoPath => text().nullable()();
+
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

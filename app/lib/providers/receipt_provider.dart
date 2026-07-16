@@ -15,9 +15,7 @@ class ReceiptNotifier extends AsyncNotifier<List<Receipt>> {
 
     final repository = ref.read(receiptRepositoryProvider);
 
-    state = AsyncData(
-      await repository.getReceipts(),
-    );
+    state = AsyncData(await repository.getReceipts());
   }
 
   Future<void> addReceipt({
@@ -26,6 +24,7 @@ class ReceiptNotifier extends AsyncNotifier<List<Receipt>> {
     required double amount,
     required DateTime date,
     required String status,
+    required String category,
     required String description,
     String? photoPath,
   }) async {
@@ -37,6 +36,7 @@ class ReceiptNotifier extends AsyncNotifier<List<Receipt>> {
       amount: amount,
       date: date,
       status: status,
+      category: category,
       description: description,
       photoPath: photoPath,
     );
@@ -61,7 +61,6 @@ class ReceiptNotifier extends AsyncNotifier<List<Receipt>> {
   }
 }
 
-final receiptProvider =
-    AsyncNotifierProvider<ReceiptNotifier, List<Receipt>>(
+final receiptProvider = AsyncNotifierProvider<ReceiptNotifier, List<Receipt>>(
   ReceiptNotifier.new,
 );

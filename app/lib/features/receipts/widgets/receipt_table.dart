@@ -2,10 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/tables/rb_data_table.dart';
+import '../../../data/database/app_database.dart';
 import '../../../providers/receipt_provider.dart';
 import '../../../providers/search_provider.dart';
 import '../dialogs/edit_receipt_dialog.dart';
 import 'receipt_photo_thumbnail.dart';
+
+bool receiptMatchesFilters(
+  Receipt receipt, {
+  required String search,
+  required String? category,
+}) {
+  if (category != null && receipt.category != category) return false;
+  if (search.isEmpty) return true;
+
+  return receipt.supplier.toLowerCase().contains(search) ||
+      receipt.receiptNumber.toLowerCase().contains(search) ||
+      receipt.description.toLowerCase().contains(search) ||
+      receipt.status.toLowerCase().contains(search);
+}
 
 class ReceiptTable extends ConsumerWidget {
   const ReceiptTable({super.key});
@@ -14,6 +29,7 @@ class ReceiptTable extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final receiptsAsync = ref.watch(receiptProvider);
     final search = ref.watch(receiptSearchProvider).trim().toLowerCase();
+    final category = ref.watch(receiptCategoryFilterProvider);
 
     return receiptsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -21,14 +37,15 @@ class ReceiptTable extends ConsumerWidget {
       error: (error, stackTrace) => Center(child: Text(error.toString())),
 
       data: (receipts) {
-        final filtered = receipts.where((receipt) {
-          if (search.isEmpty) return true;
-
-          return receipt.supplier.toLowerCase().contains(search) ||
-              receipt.receiptNumber.toLowerCase().contains(search) ||
-              receipt.description.toLowerCase().contains(search) ||
-              receipt.status.toLowerCase().contains(search);
-        }).toList();
+        final filtered = receipts
+            .where(
+              (receipt) => receiptMatchesFilters(
+                receipt,
+                search: search,
+                category: category,
+              ),
+            )
+            .toList();
 
         if (filtered.isEmpty) {
           return const Center(
@@ -45,6 +62,7 @@ class ReceiptTable extends ConsumerWidget {
             DataColumn(label: Text("Supplier")),
             DataColumn(label: Text("Amount")),
             DataColumn(label: Text("Date")),
+            DataColumn(label: Text("Category")),
             DataColumn(label: Text("Status")),
             DataColumn(label: Text("Actions")),
           ],
@@ -62,6 +80,8 @@ class ReceiptTable extends ConsumerWidget {
                     "${receipt.date.day}/${receipt.date.month}/${receipt.date.year}",
                   ),
                 ),
+
+                DataCell(Text(receipt.category)),
 
                 DataCell(Text(receipt.status)),
 

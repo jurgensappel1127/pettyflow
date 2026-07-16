@@ -8,6 +8,7 @@ import '../../../core/services/image_service.dart';
 import '../../../core/widgets/forms/rb_money_field.dart';
 import '../../../core/widgets/forms/rb_text_field.dart';
 import '../../../data/database/app_database.dart';
+import '../../../data/database/tables/receipts.dart';
 import '../../../providers/receipt_provider.dart';
 
 class EditReceiptDialog extends ConsumerStatefulWidget {
@@ -25,6 +26,7 @@ class _EditReceiptDialogState extends ConsumerState<EditReceiptDialog> {
   late TextEditingController descriptionController;
 
   late String status;
+  late String category;
 
   String? photoPath;
 
@@ -43,6 +45,7 @@ class _EditReceiptDialogState extends ConsumerState<EditReceiptDialog> {
     );
 
     status = widget.receipt.status;
+    category = widget.receipt.category;
     photoPath = widget.receipt.photoPath;
   }
 
@@ -91,6 +94,29 @@ class _EditReceiptDialogState extends ConsumerState<EditReceiptDialog> {
               const SizedBox(height: 16),
 
               RBMoneyField(label: "Amount", controller: amountController),
+
+              const SizedBox(height: 16),
+
+              DropdownButtonFormField<String>(
+                initialValue: category,
+                decoration: const InputDecoration(
+                  labelText: "Category",
+                  border: OutlineInputBorder(),
+                ),
+                items: ReceiptCategories.values
+                    .map(
+                      (value) =>
+                          DropdownMenuItem(value: value, child: Text(value)),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() {
+                      category = value;
+                    });
+                  }
+                },
+              ),
 
               const SizedBox(height: 16),
 
@@ -208,6 +234,7 @@ class _EditReceiptDialogState extends ConsumerState<EditReceiptDialog> {
               supplier: supplierController.text.trim(),
               amount: double.tryParse(amountController.text) ?? 0,
               status: status,
+              category: category,
               description: descriptionController.text.trim(),
               photoPath: Value(photoPath),
             );
