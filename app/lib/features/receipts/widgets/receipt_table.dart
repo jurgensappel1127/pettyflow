@@ -5,6 +5,7 @@ import '../../../core/widgets/tables/rb_data_table.dart';
 import '../../../providers/receipt_provider.dart';
 import '../../../providers/search_provider.dart';
 import '../dialogs/edit_receipt_dialog.dart';
+import 'receipt_photo_thumbnail.dart';
 
 class ReceiptTable extends ConsumerWidget {
   const ReceiptTable({super.key});
@@ -12,48 +13,35 @@ class ReceiptTable extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final receiptsAsync = ref.watch(receiptProvider);
-    final search =
-        ref.watch(receiptSearchProvider).trim().toLowerCase();
+    final search = ref.watch(receiptSearchProvider).trim().toLowerCase();
 
     return receiptsAsync.when(
-      loading: () =>
-          const Center(child: CircularProgressIndicator()),
+      loading: () => const Center(child: CircularProgressIndicator()),
 
-      error: (error, stackTrace) =>
-          Center(child: Text(error.toString())),
+      error: (error, stackTrace) => Center(child: Text(error.toString())),
 
       data: (receipts) {
         final filtered = receipts.where((receipt) {
           if (search.isEmpty) return true;
 
-          return receipt.supplier
-                  .toLowerCase()
-                  .contains(search) ||
-              receipt.receiptNumber
-                  .toLowerCase()
-                  .contains(search) ||
-              receipt.description
-                  .toLowerCase()
-                  .contains(search) ||
-              receipt.status
-                  .toLowerCase()
-                  .contains(search);
+          return receipt.supplier.toLowerCase().contains(search) ||
+              receipt.receiptNumber.toLowerCase().contains(search) ||
+              receipt.description.toLowerCase().contains(search) ||
+              receipt.status.toLowerCase().contains(search);
         }).toList();
 
         if (filtered.isEmpty) {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(40),
-              child: Text(
-                "No receipts found.",
-                style: TextStyle(fontSize: 18),
-              ),
+              child: Text("No receipts found.", style: TextStyle(fontSize: 18)),
             ),
           );
         }
 
         return RBDataTable(
           columns: const [
+            DataColumn(label: Text("Photo")),
             DataColumn(label: Text("Supplier")),
             DataColumn(label: Text("Amount")),
             DataColumn(label: Text("Date")),
@@ -63,13 +51,11 @@ class ReceiptTable extends ConsumerWidget {
           rows: filtered.map((receipt) {
             return DataRow(
               cells: [
+                DataCell(ReceiptPhotoThumbnail(photoPath: receipt.photoPath)),
+
                 DataCell(Text(receipt.supplier)),
 
-                DataCell(
-                  Text(
-                    "R${receipt.amount.toStringAsFixed(2)}",
-                  ),
-                ),
+                DataCell(Text("R${receipt.amount.toStringAsFixed(2)}")),
 
                 DataCell(
                   Text(
@@ -94,10 +80,7 @@ class ReceiptTable extends ConsumerWidget {
                         onPressed: () {
                           showDialog(
                             context: context,
-                            builder: (_) =>
-                                EditReceiptDialog(
-                              receipt: receipt,
-                            ),
+                            builder: (_) => EditReceiptDialog(receipt: receipt),
                           );
                         },
                       ),
@@ -106,29 +89,22 @@ class ReceiptTable extends ConsumerWidget {
                         icon: const Icon(Icons.delete),
                         tooltip: "Delete",
                         onPressed: () async {
-                          final delete =
-                              await showDialog<bool>(
+                          final delete = await showDialog<bool>(
                             context: context,
                             builder: (_) => AlertDialog(
-                              title: const Text(
-                                  "Delete Receipt"),
+                              title: const Text("Delete Receipt"),
                               content: Text(
                                 "Delete receipt from '${receipt.supplier}'?",
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () =>
-                                      Navigator.pop(
-                                          context, false),
-                                  child:
-                                      const Text("Cancel"),
+                                      Navigator.pop(context, false),
+                                  child: const Text("Cancel"),
                                 ),
                                 FilledButton(
-                                  onPressed: () =>
-                                      Navigator.pop(
-                                          context, true),
-                                  child:
-                                      const Text("Delete"),
+                                  onPressed: () => Navigator.pop(context, true),
+                                  child: const Text("Delete"),
                                 ),
                               ],
                             ),
