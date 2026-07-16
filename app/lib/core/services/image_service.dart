@@ -32,9 +32,7 @@ class ImageService {
   static Future<String> _copyToAppFolder(File file) async {
     final directory = await getApplicationDocumentsDirectory();
 
-    final receiptsFolder = Directory(
-      path.join(directory.path, "receipts"),
-    );
+    final receiptsFolder = Directory(path.join(directory.path, "receipts"));
 
     if (!await receiptsFolder.exists()) {
       await receiptsFolder.create(recursive: true);
@@ -43,10 +41,18 @@ class ImageService {
     final filename =
         "${DateTime.now().millisecondsSinceEpoch}${path.extension(file.path)}";
 
-    final savedFile = await file.copy(
-      path.join(receiptsFolder.path, filename),
-    );
+    final savedFile = await file.copy(path.join(receiptsFolder.path, filename));
 
     return savedFile.path;
+  }
+
+  static Future<void> deleteImage(String? imagePath) async {
+    if (imagePath == null) return;
+
+    final file = File(imagePath);
+
+    if (await file.exists()) {
+      await file.delete();
+    }
   }
 }

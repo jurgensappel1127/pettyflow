@@ -13,13 +13,19 @@ class ReceiptDatabase {
     return database.into(database.receipts).insert(receipt);
   }
 
+  Future<Receipt?> getReceipt(int id) {
+    return (database.select(
+      database.receipts,
+    )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
+  }
+
   Future<bool> updateReceipt(Receipt receipt) {
     return database.update(database.receipts).replace(receipt);
   }
 
   Future<int> deleteReceipt(int id) {
-    return (database.delete(database.receipts)
-          ..where((tbl) => tbl.id.equals(id)))
-        .go();
+    return (database.delete(
+      database.receipts,
+    )..where((tbl) => tbl.id.equals(id))).go();
   }
 }
