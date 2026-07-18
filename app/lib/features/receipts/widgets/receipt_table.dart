@@ -37,6 +37,15 @@ class ReceiptTable extends ConsumerWidget {
       error: (error, stackTrace) => Center(child: Text(error.toString())),
 
       data: (receipts) {
+        if (receipts.isEmpty && search.isEmpty) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(40),
+              child: Text("No receipts yet.", style: TextStyle(fontSize: 18)),
+            ),
+          );
+        }
+
         final filtered = receipts
             .where(
               (receipt) => receiptMatchesFilters(
